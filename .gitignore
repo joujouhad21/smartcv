@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+.streamlit/secrets.toml
+.env
+*.pdf
+
+# Données de recrutement : jamais publiées
+/data/
+/uploads/
+*.zip
+*.docx
+# Seul PDF publié : la fiche fictive de test
+!tests/data/fiche_poste_fictive.pdf
+!tests/data/cv/*.pdf
+
+node_modules/
