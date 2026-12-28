@@ -1,5 +1,4 @@
-# Tests sans GPU ni téléchargement : le LLM et les embeddings sont simulés.
-# Ils valident la tuyauterie, PAS la qualité de la recherche ni des réponses.
+
 import ast
 import json
 import sys
