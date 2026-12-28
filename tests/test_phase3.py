@@ -1,4 +1,4 @@
-# Tests sans GPU : le LLM est simulé, la qualité d'extraction n'est PAS testée
+
 import json
 import sys
 from pathlib import Path
