@@ -1,4 +1,4 @@
-# Matching et classement sur les 5 CV fictifs, profils écrits à la main (sans LLM)
+
 import sys
 from pathlib import Path
 
