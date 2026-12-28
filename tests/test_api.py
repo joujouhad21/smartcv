@@ -1,4 +1,4 @@
-# Route ajoutée à un serveur DÉJÀ démarré, comme sur Kaggle (LLM simulé)
+
 import json
 import socket
 import sys
