@@ -1,4 +1,4 @@
-# Endpoint V2 ajouté à l'application FastAPI de la V1 (même clé API)
+
 import os
 import tempfile
 from contextlib import contextmanager
