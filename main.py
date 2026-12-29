@@ -1,4 +1,4 @@
-# Point d'entrée : streamlit run main.py
+
 import streamlit as st
 
 st.set_page_config(page_title="SmartCV", layout="wide")
