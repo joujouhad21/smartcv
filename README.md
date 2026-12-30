@@ -1,32 +1,28 @@
-# SmartCV: AI-assisted CV screening and candidate ranking
+# 🚀 [Tips Hindawi](https://www.tipshindawi.com/) Challenge (June–July) 2026
+
+> 🏆 This repository is my official submission for the [ **Tips Hindawi** ](https://www.tipshindawi.com/) **Challenge (June–July) 2026**.
+
+## 👤 Participant
+
+| Field            | Value                                |
+| ---------------- | ------------------------------------ |
+| Full Name        | Taleb Hadjer                         |
+| Project Name     | SmartCV: AI-assisted CV screening and candidate ranking |
+| GitHub Username  | [joujouhad21](https://github.com/joujouhad21) |
+| Challenge Batch  | June–July 2026                       |
+| Training Program | Large Language Models (LLMs) Program |
+| Organization     | [**Edrak for Ai**](https://edrak4ai.com/en)                         |
+
+---
+
+# 📖 Project Overview
 
 SmartCV helps a recruiter compare several CVs with a **job description** (currently up to **five** at a time).
 It extracts the job requirements, analyses each CV, shows which requirements are met, quotes the line of the CV used as
-evidence, and ranks the candidates with a transparent weighted score.
+evidence, and ranks the candidates with a transparent weighted score. It is a **prototype**: it supports a decision, it
+does not make one.
 
-It is an academic project (Master 2 Artificial Intelligence, Université Abou Bekr Belkaid, Tlemcen), built as a
-**prototype**. It supports a decision; it does not make one.
-
-![Ranking dashboard with fictional candidates](docs/overview.png)
-
-*The screenshots in this document use fictional candidates. They were captured with a simulated model response; the
-matching and scores are computed by the project's code.*
-
-## Contents
-
-1. [Problem and objectives](#1-problem-and-objectives)
-2. [Features](#2-features)
-3. [Architecture](#3-architecture)
-4. [How it works](#4-how-it-works)
-5. [Scoring method](#5-scoring-method)
-6. [Design decisions](#6-design-decisions)
-7. [Results](#7-results)
-8. [Installation and use](#8-installation-and-use)
-9. [API](#9-api)
-10. [Project structure and tests](#10-project-structure-and-tests)
-11. [Privacy, limitations and future work](#11-privacy-limitations-and-future-work)
-
-## 1. Problem and objectives
+## Problem and objectives
 
 Comparing several CVs with a job description by hand is slow, and it is hard to explain afterwards why one candidate
 was placed before another.
@@ -45,33 +41,7 @@ The project was built in two versions:
 | **V1** | Information extraction from one CV (PDF or text) with a large language model |
 | **V2** | Adds RAG on the job description, matching, weighted scoring, ranking and a dashboard. It reuses the V1 extraction |
 
-## 2. Features
-
-| Page | Purpose |
-|---|---|
-| **Recruitment** | Upload a job description and 1 to 5 CVs, then rank and compare the candidates |
-| **Single CV extraction** | Extract structured information from one CV (PDF or text) |
-
-- Editable list of requirements, so the recruiter validates them before any score is computed.
-- Adjustable criterion weights.
-- Overall score and score per criterion for each candidate.
-- Each requirement marked **Met**, **Partly met**, **Not met**, **Not documented** or **To verify**.
-- Line of the CV shown as evidence.
-- Side-by-side comparison of all candidates.
-
-**Job description, editable requirements and CV upload**
-
-![Recruitment page](docs/recruitment.png)
-
-**Detail of one candidate, with the evidence for each requirement**
-
-![Candidate detail](docs/candidate.png)
-
-**Comparison of the candidates**
-
-![Side-by-side comparison](docs/comparison.png)
-
-## 3. Architecture
+## Architecture
 
 The interface runs on the user's computer. The language model runs on a Kaggle GPU. Ngrok connects the two.
 
@@ -86,21 +56,12 @@ flowchart LR
     M --> R["Ranking with evidence"]
 ```
 
-| Technology | Role |
-|---|---|
-| Mistral-Nemo-Instruct-2407 | Extracts information from CVs and requirements from the job description |
-| LangChain | Prompt templates, structured output parser, PDF loader, text splitter |
-| `all-MiniLM-L6-v2` | Embedding model |
-| FAISS | Vector index of the job description |
-| FastAPI + Ngrok | API served from Kaggle and reachable from the local computer |
-| Streamlit + React | User interface and ranking dashboard |
-
 The language model is loaded **once** and shared by V1 and V2. A lock (`gpu_lock`) prevents two requests from using the
 GPU at the same time.
 
-## 4. How it works
+## How it works
 
-### 4.1 CV extraction (V1)
+### Step 1: CV extraction (V1)
 
 A prompt template is filled with the CV text and the expected JSON format. The model's answer is then parsed into a
 Python dictionary: name, email, phone, education, skills, AI projects, certifications and languages.
@@ -121,7 +82,7 @@ V2 calls this function with `do_sample=False` to get stable results, and adds a 
 projects, experience and languages. For each item, Python then looks for the line of the CV that contains it. An item
 with no such line is reported as unverified.
 
-### 4.2 Requirements from the job description (RAG)
+### Step 2: Requirements from the job description (RAG)
 
 ```text
 PDF -> load -> chunks -> embeddings -> FAISS -> similarity search -> Mistral Nemo -> requirements
@@ -140,7 +101,7 @@ each requirement receives exactly one category.
 To limit hallucinations, Python searches the retrieved text for a line containing at least 60% of the words of each
 requirement. The requirement is marked as verified only if such a line exists.
 
-### 4.3 Matching
+### Step 3: Matching
 
 Each type of requirement has its own Python rule.
 
@@ -152,7 +113,7 @@ Each type of requirement has its own Python rule.
 | Education | Compare the degree level, then the field |
 | Languages | Compare CEFR levels (A1 to C2) |
 
-### 4.4 Ranking
+### Step 4: Ranking
 
 ```python
 scored.sort(key=lambda c: (-c["proven"], -c["possible"], c["candidate_id"]))
@@ -160,7 +121,7 @@ scored.sort(key=lambda c: (-c["proven"], -c["possible"], c["candidate_id"]))
 
 Candidates are sorted by verified score, then by potential score. Candidates with equal scores share the same rank.
 
-## 5. Scoring method
+## Scoring method
 
 | Criterion | Default weight |
 |---|---|
@@ -182,7 +143,7 @@ Candidates are sorted by verified score, then by potential score. Candidates wit
 Example: two required skills (one demonstrated) and one demonstrated preferred skill give
 `(1 + 0 + 0.5) / (1 + 1 + 0.5) = 60%` for technical skills.
 
-## 6. Design decisions
+## Design decisions
 
 | Decision | Reason |
 |---|---|
@@ -192,24 +153,38 @@ Example: two required skills (one demonstrated) and one demonstrated preferred s
 | Recruiter validates the requirements | An extraction error can be corrected before it affects the ranking |
 | Pretrained model with prompts and RAG, no fine-tuning | No suitable labelled dataset was available for this project |
 
-## 7. Results
+---
 
-The application was run with five fictional CVs and an English job description, with the default weights:
+# ✨ Features
 
-| Rank | Profile of the fictional candidate | Verified score | Potential score |
-|---|---|---|---|
-| 1 | Strong match (`cv_01.pdf`) | 97.3 | 100 |
-| 2 | Medium match (`cv_02.pdf`) | 58.5 | 100 |
-| 3 | No experience or languages listed (`cv_04.pdf`) | 48.5 | 100 |
-| 4 | Backend profile, English B1 (`cv_05.pdf`) | 36.5 | 95 |
-| 5 | Web profile (`cv_03.pdf`) | 5.4 | 80 |
+| Page | Purpose |
+|---|---|
+| **Recruitment** | Upload a job description and 1 to 5 CVs, then rank and compare the candidates |
+| **Single CV extraction** | Extract structured information from one CV (PDF or text) |
 
-Five CVs were used for this **first test**. Five is the current limit, not a limit of the method: it can be raised later.
+- Editable list of requirements, so the recruiter validates them before any score is computed.
+- Adjustable criterion weights.
+- Overall score and score per criterion for each candidate.
+- Each requirement marked **Met**, **Partly met**, **Not met**, **Not documented** or **To verify**.
+- Line of the CV shown as evidence.
+- Side-by-side comparison of all candidates.
 
-This shows that the pipeline works from end to end. It is **not** a measure of accuracy: the set is small and was
-written for testing.
+---
 
-## 8. Installation and use
+# 🛠️ Technologies Used
+
+| Technology | Role |
+|---|---|
+| Mistral-Nemo-Instruct-2407 | Extracts information from CVs and requirements from the job description |
+| LangChain | Prompt templates, structured output parser, PDF loader, text splitter |
+| `all-MiniLM-L6-v2` | Embedding model |
+| FAISS | Vector index of the job description |
+| FastAPI + Ngrok | API served from Kaggle and reachable from the local computer |
+| Streamlit + React | User interface and ranking dashboard |
+
+---
+
+# ⚙️ Installation
 
 ### Requirements
 
@@ -243,14 +218,16 @@ Set `API_URL` to the public URL and `API_KEY` to the same value as on Kaggle, th
 
 Keep the Kaggle notebook running while using the application.
 
-### Try it
+---
+
+# 🚀 Usage
 
 1. Upload a job description (an English one works best; `tests/data/fiche_poste_fictive.pdf` is a French sample) and
    click **Extract requirements**.
 2. Upload the CVs from `tests/data/cv/` and click **Analyse CVs**.
 3. Click **Rank candidates**.
 
-## 9. API
+## API
 
 All routes require the header `Authorization: Bearer <API_KEY>`.
 
@@ -262,7 +239,7 @@ All routes require the header `Authorization: Bearer <API_KEY>`.
 | `POST /v2/candidates` | one CV PDF | candidate profile with evidence |
 | `POST /v2/rank` | requirements, profiles, weights | ranked candidates |
 
-## 10. Project structure and tests
+## Project structure and tests
 
 ```
 main.py                  application entry point
@@ -302,9 +279,49 @@ Get-ChildItem tests\test_*.py | ForEach-Object { .\venv\Scripts\python.exe $_.Fu
 
 The tests replace the language model with a fake one. They check the code, not the quality of the model.
 
-## 11. Privacy, limitations and future work
+---
 
-### Privacy and responsible use
+# 📸 Demo
+
+*The screenshots use fictional candidates and were captured with a simulated model response. The matching and
+scores are computed by the project's code.*
+
+**1. Job description, editable requirements and CV upload**
+
+![Recruitment page](docs/recruitment.png)
+
+**2. Ranking of the candidates**
+
+![Ranking](docs/overview.png)
+
+**3. Detail of one candidate, with the evidence for each requirement**
+
+![Candidate detail](docs/candidate.png)
+
+**4. Side-by-side comparison**
+
+![Comparison](docs/comparison.png)
+
+---
+
+# 📈 Results
+
+The application was run with five fictional CVs and an English job description, with the default weights:
+
+| Rank | Profile of the fictional candidate | Verified score | Potential score |
+|---|---|---|---|
+| 1 | Strong match (`cv_01.pdf`) | 97.3 | 100 |
+| 2 | Medium match (`cv_02.pdf`) | 58.5 | 100 |
+| 3 | No experience or languages listed (`cv_04.pdf`) | 48.5 | 100 |
+| 4 | Backend profile, English B1 (`cv_05.pdf`) | 36.5 | 95 |
+| 5 | Web profile (`cv_03.pdf`) | 5.4 | 80 |
+
+Five CVs were used for this **first test**. Five is the current limit, not a limit of the method: it can be raised later.
+
+This shows that the pipeline works from end to end. It is **not** a measure of accuracy: the set is small and was
+written for testing.
+
+## Privacy and responsible use
 
 - Age, gender, nationality, religion and similar characteristics are not used in the score, and the V2 prompts ask the
   model to ignore them.
@@ -312,7 +329,7 @@ The tests replace the language model with a fake one. They check the code, not t
 - Test with fictional CVs only: the V1 PDF route still writes extracted data to the Kaggle log.
 - A recruiter must review every result before any decision.
 
-### Known limitations
+## Known limitations
 
 - Matching relies on keywords and synonyms, so a skill worded differently can be missed.
 - A negation such as "no experience with Docker" is wrongly counted as evidence.
@@ -320,7 +337,9 @@ The tests replace the language model with a fake one. They check the code, not t
 - The rules are designed mainly for English documents. Scanned PDFs are not supported.
 - Accuracy, consistency and bias have not been formally evaluated.
 
-### Future work
+---
+
+# 🔮 Future Improvements
 
 - Accept more than five CVs per evaluation. This means raising `MAX_CVS` (in `views/recruitment.py`, `api.py` and
   `extraction_v2.py`, plus the notebook cell) and checking processing time and the dashboard layout, since CVs are
@@ -328,3 +347,19 @@ The tests replace the language model with a fake one. They check the code, not t
 - Semantic matching between requirements and CVs using embeddings.
 - Evaluation on a larger set of CVs labelled by recruiters.
 - Full support of French documents.
+
+---
+
+# 📚 About the Challenge
+
+This project was developed as part of the [**Tips Hindawi**](https://www.tipshindawi.com/) **Challenge (June–July) 2026**.
+
+[Tips Hindawi](https://www.tipshindawi.com/) is the internships department of [**Edrak for Ai**](https://edrak4ai.com/en), and the challenge encourages participants to build real-world projects, apply practical skills, and showcase their work through GitHub.
+
+For more information about the challenge, training programs, and upcoming batches, visit the official [Tips Hindawi](https://www.tipshindawi.com/) website.
+
+---
+
+# 📄 License
+
+This project is shared for educational and portfolio purposes.
